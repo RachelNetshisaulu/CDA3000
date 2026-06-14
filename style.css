@@ -1,0 +1,858 @@
+/* ═══════════════════════════════════════════════════════════════
+   CarDataAnalyser3000 — style.css
+   All visual styling lives here. Sections are clearly labelled.
+═══════════════════════════════════════════════════════════════ */
+
+
+/* ─────────────────────────────────────────────
+   1. CSS CUSTOM PROPERTIES (design tokens)
+───────────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --bg:        #07070D;
+  --surface:   #0E0E1A;
+  --surface-2: #141422;
+  --surface-3: #1A1A2E;
+
+  /* Borders */
+  --border:    #1E1E35;
+  --border-2:  #2A2A45;
+
+  /* Accent colours */
+  --cyan:      #00C8F0;
+  --cyan-dim:  #0090B0;
+  --amber:     #FF9500;
+  --red:       #FF2D55;
+  --green:     #30D158;
+
+  /* Text */
+  --text:      #E8E8F0;
+  --text-2:    #8888AA;
+  --text-3:    #555570;
+
+  /* Typography */
+  --font-display: 'Rajdhani', sans-serif;
+  --font-body:    'Inter', sans-serif;
+}
+
+
+/* ─────────────────────────────────────────────
+   2. RESET & BASE
+───────────────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  overflow-x: hidden;
+}
+
+code {
+  color: var(--cyan);
+  font-size: 13px;
+}
+
+input[type="file"] {
+  display: none;
+}
+
+
+/* ─────────────────────────────────────────────
+   3. NAVIGATION BAR
+───────────────────────────────────────────── */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 52px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--cyan);
+}
+
+.nav-logo span {
+  color: var(--text-2);
+  font-weight: 400;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.nav-tab {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-tab:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.nav-tab.active {
+  background: var(--surface-3);
+  color: var(--cyan);
+  border-color: var(--border-2);
+}
+
+/* Connection status indicator (top right) */
+.nav-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);   /* default: connected */
+}
+
+.status-dot.warn { background: var(--amber); }
+.status-dot.err  { background: var(--red); }
+
+
+/* ─────────────────────────────────────────────
+   4. MAIN LAYOUT & SECTIONS
+───────────────────────────────────────────── */
+main {
+  padding: 20px 24px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* All sections are hidden by default; JS adds .active */
+.section {
+  display: none;
+}
+
+.section.active {
+  display: block;
+}
+
+/* Shared toolbar row (title + action buttons) */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--text-2);
+  text-transform: uppercase;
+}
+
+.section-desc {
+  color: var(--text-2);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+/* Small label pill */
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  color: var(--text-2);
+}
+
+/* Empty-state block (used in Replay and Compare) */
+.empty-state {
+  text-align: center;
+  padding: 60px;
+  color: var(--text-2);
+}
+
+.empty-state svg {
+  margin-bottom: 16px;
+  opacity: 0.3;
+}
+
+.empty-state h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+
+/* ─────────────────────────────────────────────
+   5. BUTTONS
+───────────────────────────────────────────── */
+.btn {
+  padding: 8px 18px;
+  border-radius: 7px;
+  border: 1px solid var(--border-2);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.btn.primary {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #000;
+  font-weight: 600;
+}
+
+.btn.primary:hover {
+  background: #00AECE;
+}
+
+
+/* ─────────────────────────────────────────────
+   6. UPLOAD / DROP ZONE
+───────────────────────────────────────────── */
+.upload-zone {
+  border: 1.5px dashed var(--border-2);
+  border-radius: 12px;
+  padding: 48px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: var(--surface);
+}
+
+.upload-zone:hover,
+.upload-zone.drag {
+  border-color: var(--cyan);
+  background: rgba(0, 200, 240, 0.04);
+}
+
+.upload-zone h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 12px 0 8px;
+}
+
+.upload-zone p {
+  color: var(--text-2);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.upload-zone .hint {
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+
+/* ─────────────────────────────────────────────
+   7. DASHBOARD TOP GRID (Gauges + Metrics)
+───────────────────────────────────────────── */
+.top-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.gauge-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gauge-label {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--text-2);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+
+/* ─────────────────────────────────────────────
+   8. METRIC CARDS
+───────────────────────────────────────────── */
+
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+/* Top accent stripe */
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--cyan);
+  opacity: 0.5;
+}
+
+/* Warning / danger states */
+.metric-card.warn        { border-color: var(--amber); }
+.metric-card.danger      { border-color: var(--red); }
+.metric-card.warn::before   { background: var(--amber); opacity: 1; }
+.metric-card.danger::before { background: var(--red);   opacity: 1; }
+
+.mc-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  color: var(--text-2);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.mc-val {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+}
+
+.mc-unit {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-left: 3px;
+}
+
+/* Warning messages — hidden by default, shown via JS class change */
+.mc-warn,
+.mc-warn-red {
+  font-size: 11px;
+  margin-top: 4px;
+  display: none;
+}
+
+.mc-warn     { color: var(--amber); }
+.mc-warn-red { color: var(--red); }
+
+.metric-card.warn   .mc-warn     { display: block; }
+.metric-card.danger .mc-warn-red { display: block; }
+
+
+/* ─────────────────────────────────────────────
+   9. CHART GRID & CHART CARDS
+───────────────────────────────────────────── */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.chart-card:hover {
+  border-color: var(--cyan);
+}
+
+.chart-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.chart-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text-2);
+}
+
+.chart-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(0, 200, 240, 0.12);
+  color: var(--cyan);
+}
+
+/* Wrapper that gives the canvas a fixed height */
+.chart-canvas-wrap {
+  position: relative;
+  height: 140px;
+}
+
+.chart-canvas-wrap.tall {
+  height: 320px;
+}
+
+.chart-canvas-wrap.medium {
+  height: 160px;
+}
+
+
+/* ─────────────────────────────────────────────
+   10. EXPANDED CHART MODAL
+───────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 900px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.modal-close {
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.modal-close:hover {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+/* Four stat boxes below the expanded chart */
+.modal-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.modal-stat {
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.modal-stat-label {
+  font-size: 11px;
+  color: var(--text-2);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.modal-stat-val {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+
+/* ─────────────────────────────────────────────
+   11. REPLAY CONTROLS
+───────────────────────────────────────────── */
+.replay-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.play-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--cyan);
+  background: transparent;
+  color: var(--cyan);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.play-btn:hover {
+  background: var(--cyan);
+  color: #000;
+}
+
+.replay-time {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cyan);
+  min-width: 52px;
+}
+
+.replay-time.muted {
+  color: var(--text-2);
+}
+
+.replay-slider {
+  flex: 1;
+  min-width: 200px;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+.speed-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.speed-btn {
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border-2);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.speed-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.speed-btn.active {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #000;
+}
+
+
+/* ─────────────────────────────────────────────
+   12. COMPARE SECTION
+───────────────────────────────────────────── */
+.compare-loaders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.compare-loader-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.compare-drive-label {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 12px;
+}
+
+.compare-file-name {
+  font-size: 13px;
+  color: var(--cyan);
+  font-style: italic;
+}
+
+/* Legend dots inside compare charts */
+.compare-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.compare-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.compare-legend-line {
+  width: 10px;
+  height: 2px;
+  display: inline-block;
+}
+
+/* Stats summary table */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+.compare-table th {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-2);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-weight: 500;
+}
+
+.compare-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.compare-table td.label-cell {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-2);
+  font-weight: 400;
+}
+
+.compare-table td.better  { color: var(--green); }
+.compare-table td.worse   { color: var(--red); }
+.compare-table td.neutral { color: var(--text-2); }
+
+
+/* ─────────────────────────────────────────────
+   13. THRESHOLDS SECTION
+───────────────────────────────────────────── */
+.thresh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.thresh-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.thresh-name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.thresh-name span {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.thresh-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.thresh-row label {
+  font-size: 12px;
+  color: var(--text-2);
+  width: 80px;
+  flex-shrink: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.thresh-row label.warn-label { color: var(--amber); }
+.thresh-row label.crit-label { color: var(--red); }
+
+.thresh-row input[type="number"] {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+}
+
+.thresh-row input[type="number"]:focus {
+  border-color: var(--cyan);
+}
+
+.thresh-row input[type="checkbox"] {
+  accent-color: var(--cyan);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.thresh-unit {
+  font-size: 12px;
+  color: var(--text-2);
+  width: 30px;
+  flex-shrink: 0;
+}
+
+
+/* ─────────────────────────────────────────────
+   14. TOAST NOTIFICATIONS
+───────────────────────────────────────────── */
+.toast-container {
+  position: fixed;
+  top: 60px;
+  right: 20px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--surface-2);
+  border-left: 3px solid var(--amber);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text);
+  max-width: 300px;
+  animation: slideIn 0.3s ease;
+}
+
+.toast.danger {
+  border-color: var(--red);
+}
+
+.toast-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.toast-msg {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(20px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}

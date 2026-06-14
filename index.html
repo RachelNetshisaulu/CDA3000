@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarDataAnalyser3000</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       TOP NAVIGATION BAR
+  ═══════════════════════════════════════════════ -->
+  <nav>
+    <div class="nav-logo">CDA<span>3000</span></div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showSection('live')">Live</button>
+      <button class="nav-tab" onclick="showSection('replay')">Replay</button>
+      <button class="nav-tab" onclick="showSection('compare')">Compare</button>
+      <button class="nav-tab" onclick="showSection('thresholds')">Thresholds</button>
+    </div>
+
+    <div class="nav-status">
+      <div class="status-dot" id="conn-dot"></div>
+      <span id="conn-label">No data loaded</span>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════
+       TOAST NOTIFICATIONS (injected by JS)
+  ═══════════════════════════════════════════════ -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       EXPANDED CHART MODAL
+  ═══════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="chart-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">Chart</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="chart-canvas-wrap tall">
+        <canvas id="modal-chart" role="img" aria-label="Expanded chart detail"></canvas>
+      </div>
+      <div class="modal-stats" id="modal-stats"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN CONTENT AREA
+  ═══════════════════════════════════════════════ -->
+  <main>
+
+    <!-- ─── SECTION: LIVE DASHBOARD ─── -->
+    <section id="sec-live" class="section active">
+
+      <!-- Upload screen (shown before any file is loaded) -->
+      <div id="upload-area">
+        <div class="upload-zone" id="drop-zone"
+             onclick="document.getElementById('file-input').click()"
+             ondragover="dragOver(event)"
+             ondragleave="dragLeave(event)"
+             ondrop="dropFile(event)">
+
+          <svg width="48" height="48" fill="none" stroke="#00C8F0" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M4 16l4-4 4 4 4-8 4 4"/>
+            <rect x="2" y="3" width="20" height="18" rx="2"/>
+          </svg>
+
+          <h3>Load OBD-II CSV Log</h3>
+          <p>Drop your <code>drive_log.csv</code> here, or click to browse</p>
+          <button class="btn primary" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
+            Browse File
+          </button>
+          <p class="hint">For live monitoring: enable Auto-Refresh after loading — file re-reads every 2s</p>
+
+          <!-- Hidden file input -->
+          <input type="file" id="file-input" accept=".csv" onchange="loadCSV(this)">
+        </div>
+      </div>
+
+      <!-- Dashboard (hidden until a CSV is loaded) -->
+      <div id="dashboard" style="display: none;">
+
+        <!-- Dashboard toolbar -->
+        <div class="toolbar">
+          <div class="page-title">Live Dashboard</div>
+          <div class="spacer"></div>
+          <span class="tag" id="data-range-tag">—</span>
+          <button class="btn" id="refresh-btn" onclick="toggleAutoRefresh()">⟳ Auto-Refresh: OFF</button>
+          <button class="btn" onclick="document.getElementById('file-input').click()">Load New File</button>
+        </div>
+
+        <!-- Gauges + quick-metric cards grid -->
+        <div class="top-dashboard-grid">
+
+          <!-- RPM Tachometer SVG -->
+          <div class="gauge-wrap">
+            <div class="gauge-label">Engine RPM</div>
+            <svg id="rpm-gauge" width="220" height="130" viewBox="0 0 220 130" aria-label="RPM Tachometer">
+              <path id="rpm-track" d="" fill="none" stroke="#1E1E35" stroke-width="10" stroke-linecap="round"/>
+              <path id="rpm-fill"  d="" fill="none" stroke="#00C8F0" stroke-width="10" stroke-linecap="round"/>
+              <g    id="rpm-ticks"></g>
+              <line id="rpm-needle" x1="110" y1="115" x2="110" y2="55"
+                    stroke="#00C8F0" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="110" cy="115" r="6" fill="#00C8F0"/>
+              <text id="rpm-text" x="110" y="106" text-anchor="middle"
+                    fill="#E8E8F0" font-family="Rajdhani" font-size="20" font-weight="700">0</text>
+              <text x="110" y="120" text-anchor="middle"
+                    fill="#8888AA" font-family="Rajdhani" font-size="11">RPM</text>
+            </svg>
+          </div>
+
+          <!-- Speed Speedometer SVG -->
+          <div class="gauge-wrap">
+            <div class="gauge-label">Vehicle Speed</div>
+            <svg id="spd-gauge" width="220" height="130" viewBox="0 0 220 130" aria-label="Speedometer">
+              <path id="spd-track" d="" fill="none" stroke="#1E1E35" stroke-width="10" stroke-linecap="round"/>
+              <path id="spd-fill"  d="" fill="none" stroke="#30D158" stroke-width="10" stroke-linecap="round"/>
+              <g    id="spd-ticks"></g>
+              <line id="spd-needle" x1="110" y1="115" x2="110" y2="55"
+                    stroke="#30D158" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="110" cy="115" r="6" fill="#30D158"/>
+              <text id="spd-text" x="110" y="106" text-anchor="middle"
+                    fill="#E8E8F0" font-family="Rajdhani" font-size="20" font-weight="700">0</text>
+              <text x="110" y="120" text-anchor="middle"
+                    fill="#8888AA" font-family="Rajdhani" font-size="11">km/h</text>
+            </svg>
+          </div>
+
+          <div class="metric-card" id="mc-coolant">
+            <div class="mc-label">Coolant Temp</div>
+            <div><span class="mc-val" id="mv-coolant">—</span><span class="mc-unit">°C</span></div>
+            <div class="mc-warn"     id="mw-coolant">⚠ High temp</div>
+            <div class="mc-warn-red" id="mwr-coolant">⛔ Critical!</div>
+          </div>
+          <div class="metric-card" id="mc-throttle">
+            <div class="mc-label">Throttle</div>
+            <div><span class="mc-val" id="mv-throttle">—</span><span class="mc-unit">%</span></div>
+            <div class="mc-warn"     id="mw-throttle">⚠ High</div>
+            <div class="mc-warn-red" id="mwr-throttle">⛔ Critical!</div>
+          </div>
+          <div class="metric-card" id="mc-load">
+            <div class="mc-label">Engine Load</div>
+            <div><span class="mc-val" id="mv-load">—</span><span class="mc-unit">%</span></div>
+            <div class="mc-warn"     id="mw-load">⚠ High load</div>
+            <div class="mc-warn-red" id="mwr-load">⛔ Critical!</div>
+          </div>
+          <div class="metric-card" id="mc-fuel">
+            <div class="mc-label">Fuel Rate</div>
+            <div><span class="mc-val" id="mv-fuel">—</span><span class="mc-unit">L/h</span></div>
+            <div class="mc-warn"     id="mw-fuel">⚠ High</div>
+            <div class="mc-warn-red" id="mwr-fuel">⛔ Critical!</div>
+          </div>
+
+        </div><!-- end .top-dashboard-grid -->
+
+        <!-- Chart grid (cards injected by JS) -->
+        <div class="charts-grid" id="charts-grid"></div>
+
+      </div><!-- end #dashboard -->
+    </section>
+
+
+    <!-- ─── SECTION: REPLAY ─── -->
+    <section id="sec-replay" class="section">
+
+      <!-- Shown when no data is loaded yet -->
+      <div id="replay-no-data" class="empty-state">
+        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        <h3>No Drive Data Loaded</h3>
+        <p>Load a CSV from the Live tab first</p>
+      </div>
+
+      <!-- Replay UI (shown once data is loaded) -->
+      <div id="replay-content" style="display: none;">
+
+        <div class="toolbar">
+          <div class="page-title">Drive Replay</div>
+        </div>
+
+        <!-- Playback controls bar -->
+        <div class="replay-bar">
+          <button class="play-btn" id="play-btn" onclick="togglePlay()">▶</button>
+          <div class="replay-time" id="replay-time-label">00:00</div>
+          <input type="range" class="replay-slider" id="replay-slider" min="0" value="0"
+                 oninput="seekReplay(this.value)">
+          <div class="replay-time muted" id="replay-end-label">00:00</div>
+
+          <!-- Speed buttons -->
+          <div class="speed-btns">
+            <button class="speed-btn"        onclick="setSpeed(0.1)">0.1×</button>
+            <button class="speed-btn"        onclick="setSpeed(0.5)">0.5×</button>
+            <button class="speed-btn active" onclick="setSpeed(1)">1×</button>
+            <button class="speed-btn"        onclick="setSpeed(2)">2×</button>
+            <button class="speed-btn"        onclick="setSpeed(5)">5×</button>
+            <button class="speed-btn"        onclick="setSpeed(10)">10×</button>
+          </div>
+        </div>
+
+        <!-- Gauges and Metric cards updated in real-time during replay -->
+        <div class="top-dashboard-grid" id="replay-gauges-container">
+          <!-- RPM Tachometer SVG -->
+          <div class="gauge-wrap">
+            <div class="gauge-label">Engine RPM</div>
+            <svg id="replay-rpm-gauge" width="220" height="130" viewBox="0 0 220 130" aria-label="RPM Tachometer">
+              <path id="replay-rpm-track" d="" fill="none" stroke="#1E1E35" stroke-width="10" stroke-linecap="round"/>
+              <path id="replay-rpm-fill"  d="" fill="none" stroke="#00C8F0" stroke-width="10" stroke-linecap="round"/>
+              <g    id="replay-rpm-ticks"></g>
+              <line id="replay-rpm-needle" x1="110" y1="115" x2="110" y2="55" stroke="#00C8F0" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="110" cy="115" r="6" fill="#00C8F0"/>
+              <text id="replay-rpm-text" x="110" y="106" text-anchor="middle" fill="#E8E8F0" font-family="Rajdhani" font-size="20" font-weight="700">0</text>
+              <text x="110" y="120" text-anchor="middle" fill="#8888AA" font-family="Rajdhani" font-size="11">RPM</text>
+            </svg>
+          </div>
+
+          <!-- Speed Speedometer SVG -->
+          <div class="gauge-wrap">
+            <div class="gauge-label">Vehicle Speed</div>
+            <svg id="replay-spd-gauge" width="220" height="130" viewBox="0 0 220 130" aria-label="Speedometer">
+              <path id="replay-spd-track" d="" fill="none" stroke="#1E1E35" stroke-width="10" stroke-linecap="round"/>
+              <path id="replay-spd-fill"  d="" fill="none" stroke="#30D158" stroke-width="10" stroke-linecap="round"/>
+              <g    id="replay-spd-ticks"></g>
+              <line id="replay-spd-needle" x1="110" y1="115" x2="110" y2="55" stroke="#30D158" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="110" cy="115" r="6" fill="#30D158"/>
+              <text id="replay-spd-text" x="110" y="106" text-anchor="middle" fill="#E8E8F0" font-family="Rajdhani" font-size="20" font-weight="700">0</text>
+              <text x="110" y="120" text-anchor="middle" fill="#8888AA" font-family="Rajdhani" font-size="11">km/h</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Charts with moving playhead -->
+        <div class="charts-grid" id="replay-charts-grid"></div>
+
+      </div><!-- end #replay-content -->
+    </section>
+
+
+    <!-- ─── SECTION: COMPARE ─── -->
+    <section id="sec-compare" class="section">
+
+      <div class="page-title">Drive Comparison</div>
+
+      <!-- File loaders for Drive A and Drive B -->
+      <div class="compare-loaders">
+        <div class="compare-loader-card">
+          <div class="compare-drive-label">Drive A</div>
+          <div class="toolbar" style="margin-bottom: 0;">
+            <button class="btn primary" onclick="loadCompareFile('A')">Load Drive A CSV</button>
+            <span class="compare-file-name" id="cmp-a-name">No file loaded</span>
+          </div>
+          <input type="file" id="cmp-a-input" accept=".csv" onchange="readCompareFile('A', this)">
+        </div>
+        <div class="compare-loader-card">
+          <div class="compare-drive-label">Drive B</div>
+          <div class="toolbar" style="margin-bottom: 0;">
+            <button class="btn primary" onclick="loadCompareFile('B')">Load Drive B CSV</button>
+            <span class="compare-file-name" id="cmp-b-name">No file loaded</span>
+          </div>
+          <input type="file" id="cmp-b-input" accept=".csv" onchange="readCompareFile('B', this)">
+        </div>
+      </div>
+
+      <!-- Results (shown after both files are loaded) -->
+      <div id="cmp-results" style="display: none;">
+        <div id="cmp-charts-wrap" class="charts-grid"></div>
+        <div class="divider"></div>
+        <div class="page-title" style="margin-top: 0;">Stats Summary</div>
+        <table class="compare-table" id="cmp-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th id="cth-a">Drive A</th>
+              <th id="cth-b">Drive B</th>
+              <th>Difference</th>
+            </tr>
+          </thead>
+          <tbody id="cmp-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Placeholder before both files are loaded -->
+      <div id="cmp-empty" class="empty-state">
+        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M9 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-4M9 3v18M9 3l6 6-6 6"/>
+        </svg>
+        <h3>Load Two Drives to Compare</h3>
+        <p>Select CSV files for Drive A and Drive B above</p>
+      </div>
+
+    </section>
+
+
+    <!-- ─── SECTION: THRESHOLDS ─── -->
+    <section id="sec-thresholds" class="section">
+      <div class="page-title">Warning Thresholds</div>
+      <p class="section-desc">
+        Set warning and critical thresholds per sensor.
+        Alerts appear on metric cards and as toast notifications.
+      </p>
+      <!-- Threshold cards injected by JS -->
+      <div class="thresh-grid" id="thresh-grid"></div>
+    </section>
+
+  </main><!-- end main -->
+
+  <!-- Load our JavaScript last so the DOM is ready -->
+  <script src="app.js"></script>
+
+</body>
+</html>
