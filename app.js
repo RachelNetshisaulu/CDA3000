@@ -368,7 +368,7 @@ function buildGauge(prefix, max, tickValues) {
     text.setAttribute('fill', '#55556A');
     text.setAttribute('font-family', 'Rajdhani');
     text.setAttribute('font-size', '9');
-    text.textContent = val >= 1000 ? (val / 1000) + 'k' : val;
+    text.textContent = val;
     tickGroup.appendChild(text);
   });
 }
@@ -403,8 +403,7 @@ function updateGauge(prefix, value, max, color) {
   needle.style.filter = `drop-shadow(0px 0px 4px ${color})`;
 
   // Centre text
-  document.getElementById(prefix + '-text').textContent =
-    value >= 1000 ? (value / 1000).toFixed(1) + 'k' : value.toFixed(0);
+  document.getElementById(prefix + '-text').textContent = value.toFixed(0);
 }
 
 /** Choose RPM needle/arc colour based on how high the revs are. */
@@ -436,6 +435,8 @@ function updateDashboard(index) {
   const speed = parseFloat(row.speed) || 0;
   updateGauge('rpm', rpm,   8000, rpmColor(rpm));
   updateGauge('spd', speed, 240,  '#30D158');
+  checkGaugeThreshold('rpm', rpm);
+  checkGaugeThreshold('speed', speed);
 
   // ── Quick metric cards ──
   updateMetricCard('coolant',  row.coolant_temp,  'coolant_temp');
@@ -472,9 +473,21 @@ function updateMetricCard(cardKey, rawVal, pid) {
 
   if (thresh.critEnabled && numVal >= thresh.crit) {
     card.classList.add('danger');
-    showToast(PID_META[pid].label, `${numVal.toFixed(1)} ${PID_META[pid].unit} — CRITICAL`, true, pid);
   } else if (thresh.warnEnabled && numVal >= thresh.warn) {
     card.classList.add('warn');
+  }
+  
+  checkGaugeThreshold(pid, numVal);
+}
+
+/** Check threshold and show toast for a specific PID */
+function checkGaugeThreshold(pid, numVal) {
+  const thresh = thresholds[pid];
+  if (!thresh || isNaN(numVal)) return;
+
+  if (thresh.critEnabled && numVal >= thresh.crit) {
+    showToast(PID_META[pid].label, `${numVal.toFixed(1)} ${PID_META[pid].unit} — CRITICAL`, true, pid);
+  } else if (thresh.warnEnabled && numVal >= thresh.warn) {
     showToast(PID_META[pid].label, `${numVal.toFixed(1)} ${PID_META[pid].unit} — Warning`, false, pid);
   }
 }
@@ -502,6 +515,39 @@ function showToast(title, message, isDanger, dedupeKey) {
   `;
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 5000);
+}
+
+/** Generate threshold line datasets for charts */
+function getThresholdDatasets(pid, length) {
+  const thresh = thresholds[pid];
+  const datasets = [];
+  if (thresh) {
+    if (thresh.critEnabled && thresh.crit != null) {
+      datasets.push({
+        label: 'Critical',
+        data: Array(length).fill(thresh.crit),
+        borderColor: '#FF2D55',
+        borderWidth: 1.5,
+        borderDash: [4, 4],
+        pointRadius: 0,
+        fill: false,
+        tension: 0
+      });
+    }
+    if (thresh.warnEnabled && thresh.warn != null) {
+      datasets.push({
+        label: 'Warning',
+        data: Array(length).fill(thresh.warn),
+        borderColor: '#FF9500',
+        borderWidth: 1.5,
+        borderDash: [4, 4],
+        pointRadius: 0,
+        fill: false,
+        tension: 0
+      });
+    }
+  }
+  return datasets;
 }
 
 
@@ -550,16 +596,19 @@ function buildLiveCharts() {
       type: 'line',
       data: {
         labels: sampledTimes,
-        datasets: [{
-          label:           meta.label,
-          data:            sampledData,
-          borderColor:     color,
-          backgroundColor: color + '22',
-          borderWidth:     1.5,
-          pointRadius:     0,
-          fill:            true,
-          tension:         0.3,
-        }]
+        datasets: [
+          {
+            label:           meta.label,
+            data:            sampledData,
+            borderColor:     color,
+            backgroundColor: color + '22',
+            borderWidth:     1.5,
+            pointRadius:     0,
+            fill:            true,
+            tension:         0.3,
+          },
+          ...getThresholdDatasets(pid, sampledTimes.length)
+        ]
       },
       options: chartOptions({ showXAxis: false })
     });
@@ -589,16 +638,28 @@ function expandChart(pid) {
     type: 'line',
     data: {
       labels: times,
-      datasets: [{
-        label:           meta.label,
-        data:            data,
-        borderColor:     color,
-        backgroundColor: color + '18',
-        borderWidth:     2,
-        pointRadius:     0,
-        fill:            true,
-        tension:         0.3,
-      }]
+      datasets: [
+        {
+          label:           meta.label,
+          data:            data,
+          borderColor:     color,
+          backgroundColor: color + '18',
+          borderWidth:     2,
+          pointRadius:     0,
+          fill:            true,
+          tension:         0.3,
+        },
+        ...getThresholdDatasets(pid, times.length),
+        ...(document.getElementById('sec-replay').classList.contains('active') ? [{
+          label:                'Position',
+          data:                 data.map((_, j) => j === replayIndex ? data[j] : null),
+          borderColor:          '#FFFFFF',
+          borderWidth:          2,
+          pointRadius:          6,
+          pointBackgroundColor: '#FFFFFF',
+          showLine:             false,
+        }] : [])
+      ]
     },
     options: chartOptions({ showXAxis: true })
   });
@@ -836,6 +897,7 @@ function buildReplayUI() {
             fill:            true,
             tension:         0.3,
           },
+          ...getThresholdDatasets(pid, sampledTimes.length),
           // Moving playhead dot
           {
             label:                'Position',
@@ -868,6 +930,9 @@ function updateReplayDisplay(index) {
   Object.keys(PID_META).filter(pid => dataByKey[pid]).forEach(pid => {
     const el = document.getElementById('rmc-' + pid);
     if (el) el.textContent = formatValue(row[pid], pid);
+    
+    // Check threshold for toast
+    checkGaugeThreshold(pid, parseFloat(row[pid]));
   });
 
   // Update gauges
@@ -882,9 +947,24 @@ function updateReplayDisplay(index) {
 
   Object.entries(replayCharts).forEach(([pid, chart]) => {
     const sampledData = downsample(dataByKey[pid]);
-    chart.data.datasets[1].data = sampledData.map((v, j) => j === sampledIdx ? v : null);
-    chart.update('none');  // 'none' = no animation, fast
+    const dsPos = chart.data.datasets.find(d => d.label === 'Position');
+    if (dsPos) {
+      dsPos.data = sampledData.map((v, j) => j === sampledIdx ? v : null);
+      chart.update('none');  // 'none' = no animation, fast
+    }
   });
+
+  // Also update modalChart if open and in replay
+  if (modalChart && document.getElementById('sec-replay').classList.contains('active')) {
+    const dsPos = modalChart.data.datasets.find(d => d.label === 'Position');
+    if (dsPos) {
+      const expandedPid = Object.keys(PID_META).find(pid => PID_META[pid].label === modalChart.data.datasets[0].label);
+      if (expandedPid) {
+        dsPos.data = dataByKey[expandedPid].map((v, j) => j === replayIndex ? v : null);
+        modalChart.update('none');
+      }
+    }
+  }
 }
 
 /** Called by the slider's oninput. */
@@ -895,7 +975,9 @@ function seekReplay(value) {
 /** Toggle play/pause for the replay. */
 function togglePlay() {
   replayPlaying = !replayPlaying;
-  document.getElementById('play-btn').textContent = replayPlaying ? '⏸' : '▶';
+  const btn = document.getElementById('play-btn');
+  btn.textContent = replayPlaying ? '⏸' : '▶';
+  btn.style.paddingLeft = replayPlaying ? '0' : '3px';
   if (replayPlaying) tickReplay();
   else clearTimeout(replayTimer);
 }
@@ -1043,7 +1125,8 @@ function buildCompare() {
             pointRadius:     0,
             fill:            false,
             tension:         0.3,
-          }
+          },
+          ...getThresholdDatasets(pid, labels.length)
         ]
       },
       options: chartOptions({ showXAxis: false })

@@ -585,6 +585,7 @@ main {
   justify-content: center;
   transition: all 0.2s;
   flex-shrink: 0;
+  padding-left: 3px;
 }
 
 .play-btn:hover {
@@ -828,28 +829,31 @@ main {
 }
 
 .toast {
-  background: var(--surface-2);
-  border-left: 3px solid var(--amber);
+  background: var(--amber);
   border-radius: 8px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   font-size: 13px;
-  color: var(--text);
+  color: #000;
   max-width: 300px;
   animation: slideIn 0.3s ease;
+  box-shadow: 0 4px 12px rgba(255, 149, 0, 0.4);
 }
 
 .toast.danger {
-  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(255, 45, 85, 0.4);
 }
 
 .toast-title {
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 2px;
 }
 
 .toast-msg {
-  color: var(--text-2);
+  color: inherit;
   font-size: 12px;
+  opacity: 0.9;
 }
 
 @keyframes slideIn {
