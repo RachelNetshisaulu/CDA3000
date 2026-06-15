@@ -25,6 +25,14 @@ PIDS = {
     "engine_load": obd.commands.ENGINE_LOAD,
     "fuel_rate": obd.commands.FUEL_RATE,
     "engine_runtime": obd.commands.ENGINE_RUNTIME,
+    "fuel_level": obd.commands.FUEL_LEVEL,
+    "fuel_temp": obd.commands.FUEL_TEMP,
+    "intake_temp": obd.commands.INTAKE_TEMP,
+    "oil_temp": obd.commands.OIL_TEMP,
+    "intake_air_temp": obd.commands.INTAKE_AIR_TEMP,
+    "fuel_pressure": obd.commands.FUEL_PRESSURE,
+    "barometric_pressure": obd.commands.BAROMETRIC_PRESSURE,
+    "throttle_abs": obd.commands.THROTTLE_ABS,
 }
 
 LOG_FILE = "drive_log.csv"

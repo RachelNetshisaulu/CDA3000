@@ -17,6 +17,14 @@ const PID_META = {
   engine_load:    { label: 'Engine Load',  unit: '%',    gaugeMax: 100,  warnDef: 80,   critDef: 95   },
   fuel_rate:      { label: 'Fuel Rate',    unit: 'L/h',  gaugeMax: 50,   warnDef: 30,   critDef: 45   },
   engine_runtime: { label: 'Runtime',      unit: 's',    gaugeMax: null, warnDef: null, critDef: null },
+  fuel_level:          { label: 'Fuel Level',        unit: '%',    gaugeMax: 100,  warnDef: null, critDef: null },
+  fuel_temp:           { label: 'Fuel Temp',         unit: '°C',   gaugeMax: 100,  warnDef: 60,   critDef: 80   },
+  intake_temp:         { label: 'Intake Temp',       unit: '°C',   gaugeMax: 100,  warnDef: 60,   critDef: 80   },
+  oil_temp:            { label: 'Oil Temp',          unit: '°C',   gaugeMax: 150,  warnDef: 110,  critDef: 130  },
+  intake_air_temp:     { label: 'Intake Air Temp',   unit: '°C',   gaugeMax: 100,  warnDef: 60,   critDef: 80   },
+  fuel_pressure:       { label: 'Fuel Pressure',     unit: 'kPa',  gaugeMax: 500,  warnDef: 400,  critDef: 450  },
+  barometric_pressure: { label: 'Barometric Pres',   unit: 'kPa',  gaugeMax: 120,  warnDef: null, critDef: null },
+  throttle_abs:        { label: 'Abs Throttle',      unit: '%',    gaugeMax: 100,  warnDef: 85,   critDef: 95   },
 };
 
 // Chart colours assigned per PID (index-based)
@@ -97,7 +105,7 @@ function formatValue(rawVal, pid) {
 
   if (pid === 'engine_runtime') return n.toFixed(0);
   if (pid === 'fuel_rate')      return n.toFixed(2);
-  if (pid === 'throttle' || pid === 'engine_load') return n.toFixed(1);
+  if (pid === 'throttle' || pid === 'engine_load' || pid === 'throttle_abs' || pid === 'fuel_level') return n.toFixed(1);
   return n.toFixed(0);
 }
 
@@ -434,6 +442,14 @@ function updateDashboard(index) {
   updateMetricCard('throttle', row.throttle,      'throttle');
   updateMetricCard('load',     row.engine_load,   'engine_load');
   updateMetricCard('fuel',     row.fuel_rate,     'fuel_rate');
+  updateMetricCard('fuel_level', row.fuel_level, 'fuel_level');
+  updateMetricCard('fuel_temp', row.fuel_temp, 'fuel_temp');
+  updateMetricCard('intake_temp', row.intake_temp, 'intake_temp');
+  updateMetricCard('oil_temp', row.oil_temp, 'oil_temp');
+  updateMetricCard('intake_air_temp', row.intake_air_temp, 'intake_air_temp');
+  updateMetricCard('fuel_pressure', row.fuel_pressure, 'fuel_pressure');
+  updateMetricCard('barometric_pressure', row.barometric_pressure, 'barometric_pressure');
+  updateMetricCard('throttle_abs', row.throttle_abs, 'throttle_abs');
 }
 
 /**
